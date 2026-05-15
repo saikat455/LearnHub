@@ -1,4 +1,5 @@
 const courseService = require('../services/course.service');
+const courseModel = require('../models/course.model');
 const { success, error } = require('../utils/response.utils');
 
 const createCourse = async (req, res, next) => {
@@ -19,6 +20,14 @@ const getAllCourses = async (req, res, next) => {
 const getCourse = async (req, res, next) => {
   try {
     const course = await courseService.getCourseBySlug(req.params.slug);
+    return success(res, course, 'Course fetched');
+  } catch (err) { next(err); }
+};
+
+const getCourseById = async (req, res, next) => {
+  try {
+    const course = await courseModel.getCourseById(req.params.id);
+    if (!course) return error(res, 'Course not found', 404);
     return success(res, course, 'Course fetched');
   } catch (err) { next(err); }
 };
@@ -44,4 +53,7 @@ const getMyCoursesAsInstructor = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { createCourse, getAllCourses, getCourse, updateCourse, deleteCourse, getMyCoursesAsInstructor };
+module.exports = {
+  createCourse, getAllCourses, getCourse, getCourseById,
+  updateCourse, deleteCourse, getMyCoursesAsInstructor
+};
